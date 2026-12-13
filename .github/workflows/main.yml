@@ -48,5 +48,6 @@ jobs:
           -f lavfi -i anullsrc=channel_layout=stereo:sample_rate=44100 \
           -c:v libx264 -preset veryfast -b:v 2500k -maxrate 2500k -bufsize 5000k -pix_fmt yuv420p -g 60 \
           -c:a aac -b:a 128k \
-          -f flv "rtmp://https://youtube.com{{ secrets.STREAM_KEY }}"
+          -f flv "rtmp://a.rtmp.youtube.com/live2${{ secrets.STREAM_KEY }}"
+
 
