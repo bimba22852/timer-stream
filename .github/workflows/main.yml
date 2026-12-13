@@ -1,0 +1,51 @@
+name: Infinite Timer Stream
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '0 */6 * * *'
+
+jobs:
+  stream:
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+
+    steps:
+      - name: Checkout files
+        uses: actions/checkout@v4
+
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg xvfb chromium-browser
+
+      - name: Start Virtual Screen & Stream
+        env:
+          KEY: ${{ secrets.STREAM_KEY }}
+        run: |
+          BG_FILE=$(ls *.png *.jpg *.jpeg *.webp 2>/dev/null | head -n 1)
+          cat << EOF > index.html
+          <!DOCTYPE html>
+          <html>
+          <head>
+          <style>
+            body { margin: 0; overflow: hidden; background: url('$BG_FILE') no-repeat center center fixed; background-size: cover; }
+            iframe { position: absolute; top: 0; left: 0; width: 100vw; height: 100vh; border: none; background: transparent; }
+          </style>
+          </head>
+          <body>
+            <iframe src="dec20_timer.html"></iframe>
+          </body>
+          </html>
+          EOF
+
+          Xvfb :99 -screen 0 1280x720x24 &
+          export DISPLAY=:99
+          chromium-browser --no-sandbox --kiosk --window-size=1280,720 "file://$PWD/index.html" &
+          sleep 5
+
+          ffmpeg -f x11grab -video_size 1280x720 -framerate 30 -i :99 \
+          -stream_loop -1 -i "Watcxher .mp3" \
+          -c:v libx264 -preset veryfast -b:v 2500k -maxrate 2500k -bufsize 5000k -pix_fmt yuv420p -g 60 \
+          -c:a aac -b:a 128k \
+          -f flv "rtmp://https://youtube.com"
