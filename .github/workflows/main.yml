@@ -45,7 +45,7 @@ jobs:
           sleep 5
 
           ffmpeg -f x11grab -video_size 1280x720 -framerate 30 -i :99 \
-          -stream_loop -1 -i "Watcxher .mp3" \
+          -stream_loop -1 -i "Watcxher.mp3" \
           -c:v libx264 -preset veryfast -b:v 2500k -maxrate 2500k -bufsize 5000k -pix_fmt yuv420p -g 60 \
           -c:a aac -b:a 128k \
           -f flv "rtmp://https://youtube.com{{ secrets.STREAM_KEY }}"
