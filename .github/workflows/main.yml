@@ -48,4 +48,5 @@ jobs:
           -stream_loop -1 -i "Watcxher .mp3" \
           -c:v libx264 -preset veryfast -b:v 2500k -maxrate 2500k -bufsize 5000k -pix_fmt yuv420p -g 60 \
           -c:a aac -b:a 128k \
-          -f flv "rtmp://https://youtube.com"
+          -f flv "rtmp://https://youtube.com{{ secrets.STREAM_KEY }}"
+
